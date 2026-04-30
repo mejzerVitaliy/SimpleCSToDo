@@ -1,0 +1,72 @@
+@page "/todosimple"
+@rendermode InteractiveServer
+
+<PageTitle>To-Do list</PageTitle>
+
+<h3>To-Do list</h3>
+
+<div>
+    <input @bind="taskTitle" placeholder="Task name..." />
+
+    <select @bind="selectedPriority">
+        <option value="Low">Low</option>
+        <option value="Medium">Medium</option>
+        <option value="High">High</option>
+    </select>
+
+    <button @onclick="CreateTask">Add Task</button>
+</div>
+
+@if (taskList.Count == 0)
+{
+    <p>No tasks added</p>
+}
+else
+{
+    <ul>
+        @foreach (var item in taskList)
+        {
+            <li>
+                <input type="checkbox" @bind="item.Done" />
+
+                <b>@item.Title</b>
+                (@item.Priority)
+
+                <button @onclick="() => RemoveTask(item)">X</button>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private string taskTitle = "";
+    private string selectedPriority = "Low";
+
+    private List<TaskItem> taskList = new();
+
+    private void CreateTask()
+    {
+        if (!string.IsNullOrWhiteSpace(taskTitle))
+        {
+            taskList.Add(new TaskItem
+            {
+                Title = taskTitle,
+                Priority = selectedPriority
+            });
+
+            taskTitle = "";
+        }
+    }
+
+    private void RemoveTask(TaskItem item)
+    {
+        taskList.Remove(item);
+    }
+
+    class TaskItem
+    {
+        public string Title { get; set; }
+        public bool Done { get; set; }
+        public string Priority { get; set; }
+    }
+}
